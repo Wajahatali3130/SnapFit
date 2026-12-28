@@ -75,10 +75,10 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden){ac?.suspen
 const IDS={banner:'ca-app-pub-2707158370929204/2363757961',inter:'ca-app-pub-2707158370929204/6897899344',reward:'ca-app-pub-2707158370929204/1925820448'};
 const AdMob=window.Capacitor?.Plugins?.AdMob;
 const Ads={
- async init(){if(!AdMob)return;try{await AdMob.initialize();await AdMob.showBanner({adId:IDS.banner,position:'BOTTOM_CENTER',isTesting:true});$('#ad').textContent=''}catch(e){}},
- async inter(){if(!AdMob)return;ac?.suspend();song?.pause();try{await AdMob.prepareInterstitial({adId:IDS.inter,isTesting:true});await AdMob.showInterstitial()}catch(e){}finally{ac?.resume();if(song)startMusic()}},
+ async init(){if(!AdMob)return;try{await AdMob.initialize();await AdMob.showBanner({adId:IDS.banner,position:'BOTTOM_CENTER',isTesting: false});$('#ad').textContent=''}catch(e){}},
+ async inter(){if(!AdMob)return;ac?.suspend();song?.pause();try{await AdMob.prepareInterstitial({adId:IDS.inter,isTesting: false});await AdMob.showInterstitial()}catch(e){}finally{ac?.resume();if(song)startMusic()}},
  async reward(){if(!AdMob)return new Promise(r=>modal('Test reward ad','In the Android or iOS app, a video plays here.',[['Finish ad',()=>r(true),1],['Close',()=>r(false)]]));
-  ac?.suspend();song?.pause();try{await AdMob.prepareRewardVideoAd({adId:IDS.reward,isTesting:true});return !!(await AdMob.showRewardVideoAd())}catch(e){return false}finally{ac?.resume();if(song)startMusic()}}
+  ac?.suspend();song?.pause();try{await AdMob.prepareRewardVideoAd({adId:IDS.reward,isTesting:false});return !!(await AdMob.showRewardVideoAd())}catch(e){return false}finally{ac?.resume();if(song)startMusic()}}
 };
 
 function modal(t,text,btns){const b=$('#pop div');b.innerHTML=`<h2>${t}</h2><p>${text}</p>`;
