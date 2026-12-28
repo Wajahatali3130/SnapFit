@@ -1,0 +1,63 @@
+name: Build APK
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - name: Install dependencies
+        run: npm install
+
+      - name: Create Android project
+        run: |
+          if [ ! -d android ]; then npx cap add android; fi
+
+      - name: Add AdMob app ID
+        env:
+          ADMOB_APP_ID: ${{ vars.ADMOB_APP_ID }}
+        run: |
+          APP_ID="${ADMOB_APP_ID:-ca-app-pub-3940256099942544~3347511713}"
+          python3 - "$APP_ID" <<'EOF'
+          import sys, pathlib
+          app_id = sys.argv[1]
+          path = pathlib.Path("android/app/src/main/AndroidManifest.xml")
+          xml = path.read_text()
+          meta = f'<meta-data android:name="com.google.android.gms.ads.APPLICATION_ID" android:value="{app_id}"/>'
+          if "APPLICATION_ID" not in xml:
+              xml = xml.replace("</application>", meta + "\n    </application>")
+              path.write_text(xml)
+          print("AdMob app ID set to", app_id)
+          EOF
+
+      - name: Sync web files
+        run: npx cap sync android
+
+      - name: Build APK
+        run: |
+          cd android
+          chmod +x gradlew
+          ./gradlew assembleDebug
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: snapfit-apk
+          path: android/app/build/outputs/apk/debug/app-debug.apk
