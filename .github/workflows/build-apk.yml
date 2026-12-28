@@ -35,17 +35,9 @@ jobs:
           ADMOB_APP_ID: ${{ vars.ADMOB_APP_ID }}
         run: |
           APP_ID="${ADMOB_APP_ID:-ca-app-pub-3940256099942544~3347511713}"
-          python3 - "$APP_ID" <<'EOF'
-          import sys, pathlib
-          app_id = sys.argv[1]
-          path = pathlib.Path("android/app/src/main/AndroidManifest.xml")
-          xml = path.read_text()
-          meta = f'<meta-data android:name="com.google.android.gms.ads.APPLICATION_ID" android:value="{app_id}"/>'
-          if "APPLICATION_ID" not in xml:
-              xml = xml.replace("</application>", meta + "\n    </application>")
-              path.write_text(xml)
-          print("AdMob app ID set to", app_id)
-          EOF
+          F=android/app/src/main/AndroidManifest.xml
+          grep -q APPLICATION_ID "$F" || sed -i "s#</application>#<meta-data android:name=\"com.google.android.gms.ads.APPLICATION_ID\" android:value=\"$APP_ID\"/></application>#" "$F"
+          echo "AdMob app ID set to $APP_ID"
 
       - name: Sync web files
         run: npx cap sync android
